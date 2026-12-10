@@ -7,10 +7,11 @@
 - Database mode: WAL.
 - The repository branch is not authoritative production state.
 
-## Production truth
-- First verify with `/usr/local/libexec/anh-duong/runtime-truth`.
+## Historical production snapshot (2026-09-25)
+- This section records the 2026-09-25 CLOSED/LOCKED baseline only; it is not a live container inventory.
+- First verify current production with `/usr/local/libexec/anh-duong/runtime-truth`.
 - Canonical pointer: `/mnt/f/AIOS/anh-duong-checkpoints/CURRENT-GOLDEN.md`.
-- Current snapshot date: `2026-09-25`.
+- Historical snapshot date: `2026-09-25`.
 - Golden checkpoint: `AD-EXECUTION-PRESENCE-UX-1 = PASS / CLOSED / LOCKED`.
 - Core service: `anh-duong-core.service`.
 - Active Core release path at the recorded snapshot: `/home/thadc/AIOS/releases/anh-duong-core/ad-semantic-execution-tool-policy-1-29487e2`.

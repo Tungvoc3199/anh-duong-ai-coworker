@@ -81,7 +81,8 @@ fi
 checkpoint_state="MISSING"
 [[ -d "${CHECKPOINT_ROOT}" ]] && checkpoint_state="PRESENT"
 
-openclaw_name="ad-golden-openclaw-prod"
+# Canonical live Gateway target for this project.
+openclaw_name="duong-nha-r13-prod"
 openclaw_state="NOT_FOUND"
 openclaw_image=""
 openclaw_health="FAIL"
