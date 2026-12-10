@@ -732,7 +732,7 @@ def test_pretool_terminal_rejects_pathless_container_exec(tmp_path: Path) -> Non
         {
             "cwd": str(ROOT),
             "tool_name": "run_in_terminal",
-            "tool_input": {"command": "docker exec openclaw-openclaw-gateway-1 touch PWNED"},
+            "tool_input": {"command": "docker exec duong-nha-r13-prod touch PWNED"},
         },
         env=env,
     )

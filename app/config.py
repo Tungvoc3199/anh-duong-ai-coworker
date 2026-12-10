@@ -1,11 +1,13 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import ClassVar
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_STATE_DIR = Path("/home/thadc/.local/state/anh-duong-core")
 DEFAULT_DATABASE_URL = "sqlite+pysqlite:////home/thadc/.local/state/anh-duong-core/anh_duong.db"
+CANONICAL_OPENCLAW_CONTAINER_NAME = "duong-nha-r13-prod"
 
 
 class Settings(BaseSettings):
@@ -27,7 +29,7 @@ class Settings(BaseSettings):
     openclaw_timeout_seconds: float = 600.0
     openclaw_notification_timeout_seconds: float = 30.0
     openclaw_auth_token: str | None = None
-    openclaw_container_name: str = "openclaw-openclaw-gateway-1"
+    openclaw_container_name: ClassVar[str] = CANONICAL_OPENCLAW_CONTAINER_NAME
     openclaw_image_model: str = "openai/cx/gpt-5.5-image"
     openclaw_image_timeout_seconds: float = 600.0
     semantic_intent_enabled: bool = True

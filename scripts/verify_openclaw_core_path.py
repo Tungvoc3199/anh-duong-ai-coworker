@@ -10,6 +10,12 @@ from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import urlparse
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from app.config import CANONICAL_OPENCLAW_CONTAINER_NAME  # noqa: E402
+
 RunCommand = Callable[[list[str]], subprocess.CompletedProcess[str]]
 
 NODE_PROBE = r"""
@@ -297,10 +303,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Verify OpenClaw -> configured Core consumer path."
     )
-    parser.add_argument("--container", default="openclaw-openclaw-gateway-1")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    result = verify_consumer_path(args.container)
+    result = verify_consumer_path(CANONICAL_OPENCLAW_CONTAINER_NAME)
     rendered = json.dumps(result, ensure_ascii=False, indent=2)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

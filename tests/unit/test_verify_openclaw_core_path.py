@@ -9,11 +9,25 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
+import verify_openclaw_core_path as verifier  # noqa: E402
 from verify_openclaw_core_path import HOST_TOPOLOGY_PROBE, verify_consumer_path  # noqa: E402
 
 
 def _result(args: list[str], *, stdout: str, rc: int = 0) -> subprocess.CompletedProcess[str]:
     return subprocess.CompletedProcess(args, rc, stdout=stdout, stderr="")
+
+
+def test_cli_defaults_to_the_canonical_gateway(monkeypatch) -> None:
+    observed: dict[str, str] = {}
+
+    def verify(container_name: str) -> dict[str, str]:
+        observed["container"] = container_name
+        return {"status": "PASS"}
+
+    monkeypatch.setattr(verifier, "verify_consumer_path", verify)
+    monkeypatch.setattr(sys, "argv", ["verify_openclaw_core_path.py"])
+    assert verifier.main() == 0
+    assert observed["container"] == "duong-nha-r13-prod"
 
 
 def test_verifier_uses_configured_container_url_and_authenticated_prepare() -> None:
@@ -50,7 +64,7 @@ def test_verifier_uses_configured_container_url_and_authenticated_prepare() -> N
         }
         return _result(args, stdout=json.dumps(payload) + "\n")
 
-    result = verify_consumer_path("openclaw-openclaw-gateway-1", run=run)
+    result = verify_consumer_path("duong-nha-r13-prod", run=run)
     assert result["status"] == "PASS"
     assert result["consumer_path"]["configured_base_url"].endswith(":8791")
     assert result["worker_topology"]["status"] == "PASS"
@@ -74,7 +88,7 @@ def test_verifier_fails_closed_when_prepare_is_not_authenticated() -> None:
         }
         return _result(args, stdout=json.dumps(payload) + "\n", rc=1)
 
-    result = verify_consumer_path("openclaw-openclaw-gateway-1", run=run)
+    result = verify_consumer_path("duong-nha-r13-prod", run=run)
     assert result["status"] == "BLOCKED"
     assert result["consumer_path"]["authenticated_prepare_http_status"] == 401
 
@@ -110,7 +124,7 @@ def test_verifier_blocks_when_two_worker_enabled_cores_share_target_database() -
         }
         return _result(args, stdout=json.dumps(payload) + "\n")
 
-    result = verify_consumer_path("openclaw-openclaw-gateway-1", run=run)
+    result = verify_consumer_path("duong-nha-r13-prod", run=run)
     assert result["status"] == "BLOCKED"
 
 
@@ -145,7 +159,7 @@ def test_verifier_normalizes_sqlite_driver_when_detecting_duplicate_workers() ->
         }
         return _result(args, stdout=json.dumps(payload) + "\n")
 
-    result = verify_consumer_path("openclaw-openclaw-gateway-1", run=run)
+    result = verify_consumer_path("duong-nha-r13-prod", run=run)
     assert result["status"] == "BLOCKED"
 
 
@@ -180,7 +194,7 @@ def test_verifier_fails_closed_when_another_core_worker_state_is_unknown() -> No
         }
         return _result(args, stdout=json.dumps(payload) + "\n")
 
-    result = verify_consumer_path("openclaw-openclaw-gateway-1", run=run)
+    result = verify_consumer_path("duong-nha-r13-prod", run=run)
     assert result["status"] == "BLOCKED"
 
 
@@ -217,7 +231,7 @@ def test_verifier_ignores_unrelated_uvicorn_app_main_process() -> None:
         }
         return _result(args, stdout=json.dumps(payload) + "\n")
 
-    result = verify_consumer_path("openclaw-openclaw-gateway-1", run=run)
+    result = verify_consumer_path("duong-nha-r13-prod", run=run)
     assert result["status"] == "PASS"
     assert result["worker_topology"]["core_process_count"] == 1
 
@@ -248,7 +262,7 @@ def test_verifier_fails_closed_when_effective_core_settings_are_unresolved() -> 
         }
         return _result(args, stdout=json.dumps(payload) + "\n")
 
-    result = verify_consumer_path("openclaw-openclaw-gateway-1", run=run)
+    result = verify_consumer_path("duong-nha-r13-prod", run=run)
     assert result["status"] == "BLOCKED"
     assert result["worker_topology"]["unknown_worker_state_pids"] == [200]
 
